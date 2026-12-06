@@ -1,0 +1,88 @@
+# binance-liquidation-alert
+
+**How far are your Binance futures positions from liquidation? And a Telegram message before they get there.** One Python file, standard library only.
+
+```
+$ python blalert.py ETHUSDT 1543.82
+Watching ETHUSDT short, liquidation 1543.82. Alerts at 10%, 5%, 2%. Ctrl+C to stop.
+19:46:49  mark 1442.64  distance   7.01%
+19:47:01  mark 1441.88  distance   7.07%
+```
+
+```
+$ python blalert.py --positions
+symbol        side       notional          mark    liq. price  distance  lev
+BTCUSDT       long            230       46042.9       30355.1    34.07%  i125x
+```
+
+Binance liquidates on the **mark price**, not on the last traded price, so that is the price this tool watches. Your liquidation price also moves: funding, added margin and other cross positions shift it. A stop placed once does not follow it.
+
+## Install
+
+Python 3.8+ and nothing else.
+
+```
+git clone https://github.com/axeautomate1-ui/binance-liquidation-alert
+cd binance-liquidation-alert
+python blalert.py BTCUSDT 52000
+```
+
+## Usage
+
+**One liquidation price, no API key.** Copy the liquidation price shown on your position in the Binance app:
+
+```
+python blalert.py BTCUSDT 52000              # long or short is detected from the price
+python blalert.py ETHUSDT 3900 --every 5     # check every 5 seconds (default 10)
+```
+
+It alerts once at 10%, once at 5% and once at 2% from the liquidation price, then stops if the mark price reaches it.
+
+**All your open positions, read-only key.** Create a Binance API key with only *Enable Futures* ticked (reading is enough, leave trading and withdrawals off):
+
+```
+export BINANCE_API_KEY=...
+export BINANCE_API_SECRET=...
+python blalert.py --positions                # table, closest to liquidation first
+python blalert.py --positions --watch 30     # re-check every 30 s and alert at 10/5/2 %
+python blalert.py --positions --json         # machine-readable
+python blalert.py --positions --demo         # Binance Demo Trading account
+```
+
+On Windows PowerShell use `$env:BINANCE_API_KEY="..."` instead of `export`.
+
+## Telegram alerts
+
+Set two variables and every alert is also sent to Telegram:
+
+```
+export TELEGRAM_TOKEN=123456:ABC...          # from @BotFather
+export TELEGRAM_CHAT_ID=123456789            # your chat id
+```
+
+Without them, alerts go to the terminal (with a beep).
+
+## What it shows
+
+| column | meaning |
+|---|---|
+| `mark` | Binance's mark price, the price liquidations are based on |
+| `liq. price` | the liquidation price Binance reports for the position right now |
+| `distance` | how far the mark price has to move to reach it, as a percentage of mark |
+| `lev` | leverage, `i` for isolated margin |
+
+## Safety
+
+Without a key it only calls Binance's public `premiumIndex` endpoint. With a key it only calls `positionRisk`, a read. It never places, changes or cancels an order. Your key is sent to Binance and nowhere else.
+
+## Don't want to keep a terminal open?
+
+[@PerpGuard_Bot](https://t.me/PerpGuard_Bot) on Telegram does the same thing, hosted, for free: send `/alert BTCUSDT 52000` and it messages you at 10%, 5% and 2% from your liquidation price. Nothing to install, no API key.
+
+It can also act instead of only warning: close to liquidation it moves free margin from your Futures wallet into the position so it survives the wick, and only closes part of it as a last resort. It refuses any key that can withdraw, and every order it places is reduce-only. More at [perpguard.com](https://perpguard.com).
+
+*This tool is made by the PerpGuard team. It works on its own and does not require PerpGuard.*
+
+## License
+
+MIT
