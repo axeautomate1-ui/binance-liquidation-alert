@@ -5,7 +5,7 @@ liquidation, and a Telegram message before they get there.
 Standard library only (Python 3.8+). Two modes:
 
   python blalert.py BTCUSDT 52000          watch one liquidation price, no API key
-  python blalert.py --positions            read your open positions (read-only key)
+  python blalert.py --positions            read your open positions (API key, used for reading only)
 
 Liquidation on Binance USDⓈ-M futures happens on the mark price, so that is
 the price this tool compares against. https://github.com/axeautomate1-ui/binance-liquidation-alert
@@ -47,7 +47,7 @@ def mark_prices(base: str) -> dict[str, float]:
 
 
 def positions(base: str, key: str, secret: str) -> list[dict]:
-    """Open positions, from a read-only API key (Futures enabled, nothing else needed)."""
+    """Open positions, read with an API key (Binance requires Enable Futures to read them; this script never trades)."""
     query = urllib.parse.urlencode({"timestamp": int(time.time() * 1000), "recvWindow": 10000})
     sig = hmac.new(secret.encode(), query.encode(), hashlib.sha256).hexdigest()
     rows = _get(f"{base}/fapi/v2/positionRisk?{query}&signature={sig}", {"X-MBX-APIKEY": key})
@@ -162,7 +162,7 @@ def main() -> None:
     ap.add_argument("symbol", nargs="?", help="contract, e.g. BTCUSDT")
     ap.add_argument("liq", nargs="?", type=float, help="your liquidation price (shown on the position in the Binance app)")
     ap.add_argument("--positions", action="store_true",
-                    help="read open positions with BINANCE_API_KEY / BINANCE_API_SECRET (read-only key)")
+                    help="read open positions with BINANCE_API_KEY / BINANCE_API_SECRET (used for reading only)")
     ap.add_argument("--watch", type=int, default=0, metavar="SEC", help="with --positions: re-check every SEC seconds and alert")
     ap.add_argument("--every", type=int, default=10, metavar="SEC", help="single-price mode: check interval (default 10)")
     ap.add_argument("--warn", type=float, default=5, metavar="PCT", help="flag positions within PCT %% (default 5)")
@@ -178,7 +178,7 @@ def main() -> None:
         if a.positions:
             key, secret = os.environ.get("BINANCE_API_KEY"), os.environ.get("BINANCE_API_SECRET")
             if not key or not secret:
-                raise SystemExit("Set BINANCE_API_KEY and BINANCE_API_SECRET (a read-only key is enough).")
+                raise SystemExit("Set BINANCE_API_KEY and BINANCE_API_SECRET (Reading + Futures enabled; the script only reads).")
             watch_positions(base, key, secret, a.watch, a.warn / 100, a.json)
         elif a.symbol and a.liq:
             watch_one(base, a.symbol, a.liq, a.every)

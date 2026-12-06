@@ -38,7 +38,7 @@ python blalert.py ETHUSDT 3900 --every 5     # check every 5 seconds (default 10
 
 It alerts once at 10%, once at 5% and once at 2% from the liquidation price, then stops if the mark price reaches it.
 
-**All your open positions, read-only key.** Create a Binance API key with only *Enable Futures* ticked (reading is enough, leave trading and withdrawals off):
+**All your open positions, with an API key.** Binance only lets a key read futures positions when *Enable Futures* is ticked, and that permission also allows futures trading. This script never places, changes or cancels an order: it only reads. Tick *Enable Reading* and *Enable Futures*, leave everything else off (withdrawals, internal transfer, spot and margin), and keep the key on your own machine:
 
 ```
 export BINANCE_API_KEY=...
