@@ -83,6 +83,13 @@ It can also act instead of only warning: close to liquidation it moves free marg
 
 *This tool is made by the PerpGuard team. It works on its own and does not require PerpGuard.*
 
+## Further reading
+
+- [How to add margin to a Binance Futures position](https://perpguard.com/binance-add-margin), and how far it moves the liquidation price
+- [Stop-loss or liquidation: what each one costs](https://perpguard.com/binance-stop-loss-vs-liquidation)
+- [Liquidated before your liquidation price?](https://perpguard.com/binance-liquidated-before-liquidation-price) Mark price, wrong chart, moving liquidation price
+- [Binance margin call: what it means](https://perpguard.com/binance-margin-call)
+
 ## License
 
 MIT
