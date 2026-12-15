@@ -79,6 +79,8 @@ Without a key it only calls Binance's public `premiumIndex` endpoint. With a key
 
 [@PerpGuard_Bot](https://t.me/PerpGuard_Bot) on Telegram does the same thing, hosted, for free: send `/alert BTCUSDT 52000` and it messages you at 10%, 5% and 2% from your liquidation price. Nothing to install, no API key.
 
+Run a trading group? Add [@PerpGuard_Bot](https://t.me/PerpGuard_Bot?startgroup=watch) to it and send `/watch BTCUSDT` there: the whole group gets a message when that contract's liquidations spike. [How it works](https://perpguard.com/binance-liquidation-alert-telegram-group).
+
 It can also act instead of only warning: close to liquidation it moves free margin from your Futures wallet into the position so it survives the wick, and only closes part of it as a last resort. It refuses any key that can withdraw, and every order it places is reduce-only. More at [perpguard.com](https://perpguard.com).
 
 *This tool is made by the PerpGuard team. It works on its own and does not require PerpGuard.*
